@@ -1,0 +1,29 @@
+{
+  "name": "imessage-whatsapp-telegram-slack-agent",
+  "version": "0.1.0",
+  "private": true,
+  "description": "One self-hosted AI agent on iMessage, WhatsApp, Telegram and Slack, built on the Keiki external harness.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22.19.0"
+  },
+  "scripts": {
+    "dev": "tsx watch --env-file-if-exists=.env src/keiki.ts",
+    "build": "tsc -p tsconfig.build.json",
+    "start": "node --env-file-if-exists=.env dist/keiki.js",
+    "deploy:keiki": "tsx --env-file-if-exists=.env scripts/deploy.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@hono/node-server": "^2.1.11",
+    "@onkeiki/agents": "^0.1.7",
+    "@onkeiki/channels": "^0.1.7",
+    "hono": "^4.13.23"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  }
+}

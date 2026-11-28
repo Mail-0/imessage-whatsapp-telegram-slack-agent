@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: imessage-whatsapp-telegram-slack-agent
+    runtime: node
+    plan: free
+    buildCommand: npm ci && npm run build
+    startCommand: npm start
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: KEIKI_SIGNING_SECRET
+        sync: false
