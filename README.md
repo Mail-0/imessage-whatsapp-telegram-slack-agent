@@ -12,21 +12,15 @@ Template page: [onkeiki.com/templates/imessage-whatsapp-telegram-slack-agent](ht
 
 [![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/Mail-0/imessage-whatsapp-telegram-slack-agent)
 
-The button reads [`render.yaml`](render.yaml), builds the Hono server and asks for `OPENAI_API_KEY`. Any host that runs a long-lived Node process works the same way. Once it is live, connect it to a Keiki agent from the project folder:
-
-```sh
-npx @onkeiki/cli init --framework ai-sdk --target hono --skip-install --dispatch-url https://your-app.example.com/keiki/turn
-```
-
-`init` signs you in, creates or picks an external-harness agent, points it at your server and writes `KEIKI_SIGNING_SECRET` to `.env`. It never overwrites existing source files, so `src/keiki.ts` stays as it is. Copy the secret into your host's environment and redeploy.
-
-Then register the channels. Fill in the tokens you have in `.env` and run:
+The button reads [`render.yaml`](render.yaml), builds the Hono server and asks for `OPENAI_API_KEY`. Any host that runs a long-lived Node process works the same way. Once it is live, register it with Keiki. Fill in `KEIKI_API_KEY` and the channel tokens you have in `.env`, then run:
 
 ```sh
 DISPATCH_URL=https://your-app.example.com/keiki/turn npm run deploy:keiki
 ```
 
-[`scripts/deploy.ts`](scripts/deploy.ts) calls `createCloudClient().deploy()` with the external harness, one iMessage line, and a Telegram, Slack or WhatsApp channel for each set of tokens it finds. Skip the CLI step if you like: when `KEIKI_SIGNING_SECRET` is empty the script creates the signing secret and prints it once.
+[`scripts/deploy.ts`](scripts/deploy.ts) calls `createCloudClient().deploy()` with the external harness, one iMessage line, and a Telegram, Slack or WhatsApp channel for each set of tokens it finds. With `KEIKI_SIGNING_SECRET` empty it creates the agent's signing secret and prints it once: copy it into your host's environment and redeploy. Run the script again with the same `KEIKI_EXTERNAL_REF` to add channels later; it updates the same agent.
+
+For iMessage only, `npx @onkeiki/cli init --framework ai-sdk --target hono --skip-install --dispatch-url https://your-app.example.com/keiki/turn` does the same setup. Use one or the other: each registers its own agent, and the server accepts turns only from the agent whose signing secret it has.
 
 Run it locally:
 
@@ -76,7 +70,7 @@ await client.complete({ status: 'completed', consumedArrivals })
 ## FAQ
 
 ### How do I run one AI agent on iMessage, WhatsApp, Telegram and Slack?
-Deploy this server, run `npx @onkeiki/cli init` to point an external-harness agent at `/keiki/turn`, then run `npm run deploy:keiki` with your channel tokens. Keiki gives the agent an iMessage line and connects the WhatsApp number, Telegram bot and Slack app, and every message on any of them lands in the same `runTurn` function.
+Deploy this server and run `npm run deploy:keiki` with your channel tokens. It registers one external-harness agent pointed at `/keiki/turn`, gives it an iMessage line, connects the WhatsApp number, Telegram bot and Slack app, and prints the signing secret your server needs. Every message on any of those channels lands in the same `runTurn` function.
 
 ### How does the agent know which channel a message came from?
 Each turn carries `turn.channel.channel`. iMessage and SMS lines report `sms`; the others report `whatsapp`, `telegram` and `slack`. `src/format.ts` maps each value to a short style note, so Slack replies can use mrkdwn while iMessage replies stay plain text. Extra fields such as `turn.channel.threadTs` on Slack are there if your logic needs them.
