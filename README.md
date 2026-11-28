@@ -12,7 +12,7 @@ Template page: [onkeiki.com/templates/imessage-whatsapp-telegram-slack-agent](ht
 
 [![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/Mail-0/imessage-whatsapp-telegram-slack-agent)
 
-The button reads [`render.yaml`](render.yaml), builds the Hono server and asks for `OPENAI_API_KEY`. Any host that runs a long-lived Node process works the same way. Once it is live, register it with Keiki. Fill in an organization-wide `KEIKI_API_KEY` with deployment write access and the channel tokens you have in `.env`, then run:
+The button reads [`render.yaml`](render.yaml), builds the Hono server and asks for `OPENAI_API_KEY`. Any host that runs a long-lived Node process works the same way. Once it is live, register it with Keiki. Fill in an organization-wide `KEIKI_API_KEY` with the `deployments:write` and `agents:write` scopes and the channel tokens you have in `.env`, then run:
 
 ```sh
 DISPATCH_URL=https://your-app.example.com/keiki/turn npm run deploy:keiki
