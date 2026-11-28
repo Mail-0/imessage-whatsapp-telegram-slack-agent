@@ -12,13 +12,13 @@ Template page: [onkeiki.com/templates/imessage-whatsapp-telegram-slack-agent](ht
 
 [![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/Mail-0/imessage-whatsapp-telegram-slack-agent)
 
-The button reads [`render.yaml`](render.yaml), builds the Hono server and asks for `OPENAI_API_KEY`. Any host that runs a long-lived Node process works the same way. Once it is live, register it with Keiki. Fill in `KEIKI_API_KEY` and the channel tokens you have in `.env`, then run:
+The button reads [`render.yaml`](render.yaml), builds the Hono server and asks for `OPENAI_API_KEY`. Any host that runs a long-lived Node process works the same way. Once it is live, register it with Keiki. Fill in an organization-wide `KEIKI_API_KEY` with deployment write access and the channel tokens you have in `.env`, then run:
 
 ```sh
 DISPATCH_URL=https://your-app.example.com/keiki/turn npm run deploy:keiki
 ```
 
-[`scripts/deploy.ts`](scripts/deploy.ts) calls `createCloudClient().deploy()` with the external harness, one iMessage line, and a Telegram, Slack or WhatsApp channel for each set of tokens it finds. With `KEIKI_SIGNING_SECRET` empty it creates the agent's signing secret and prints it once: copy it into your host's environment and redeploy. Run the script again with the same `KEIKI_EXTERNAL_REF` to add channels later; it updates the same agent.
+[`scripts/deploy.ts`](scripts/deploy.ts) calls `createCloudClient().deploy()` with the external harness, one iMessage line, and a Telegram, Slack or WhatsApp channel for each set of tokens it finds. If it prints a checkout link for the iMessage line, finish checkout to activate the line. With `KEIKI_SIGNING_SECRET` empty it creates the agent's signing secret and prints it once: copy it into your host's environment and redeploy. Run the script again with the same `KEIKI_EXTERNAL_REF` to add channels later; it updates the same agent.
 
 For iMessage only, `npx @onkeiki/cli init --framework ai-sdk --target hono --skip-install --dispatch-url https://your-app.example.com/keiki/turn` does the same setup. Use one or the other: each registers its own agent, and the server accepts turns only from the agent whose signing secret it has.
 
