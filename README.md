@@ -18,7 +18,7 @@ The button reads [`render.yaml`](render.yaml), builds the Hono server and asks f
 DISPATCH_URL=https://your-app.example.com/keiki/turn npm run deploy:keiki
 ```
 
-[`scripts/deploy.ts`](scripts/deploy.ts) calls `createCloudClient().deploy()` with the external harness, one iMessage line, and a Telegram, Slack or WhatsApp channel for each set of tokens it finds. If it prints a checkout link for the iMessage line, finish checkout to activate the line. With `KEIKI_SIGNING_SECRET` empty it creates the agent's signing secret and prints it once: copy it into your host's environment and redeploy. Run the script again with the same `KEIKI_EXTERNAL_REF` to add channels later; it updates the same agent.
+[`scripts/deploy.ts`](scripts/deploy.ts) calls `createKeiki().deploy()` with the external harness, `imessage({ lines: 1 })`, and `telegram()`, `slack()`, or `whatsapp()` builders from `@onkeiki/agents/channels` for each set of tokens it finds. If it prints a checkout link for the iMessage line, finish checkout to activate the line. With `KEIKI_SIGNING_SECRET` empty it creates the agent's signing secret and prints it once: copy it into your host's environment and redeploy. Run the script again with the same `KEIKI_EXTERNAL_REF` to add channels later; it updates the same agent.
 
 For iMessage only, `npx @onkeiki/cli init --framework ai-sdk --target hono --skip-install --dispatch-url https://your-app.example.com/keiki/turn` does the same setup. Use one or the other: each registers its own agent, and the server accepts turns only from the agent whose signing secret it has.
 
@@ -57,7 +57,7 @@ await client.complete({ status: 'completed', consumedArrivals })
 | [`src/format.ts`](src/format.ts) | One reply style per value of `turn.channel.channel` (`sms`, `whatsapp`, `telegram`, `slack`) |
 | [`src/model.ts`](src/model.ts) | A `fetch` call to any OpenAI-compatible Chat Completions endpoint |
 | [`src/tools.ts`](src/tools.ts) | Your tools. `lookup_order` is a stub to replace with your API |
-| [`scripts/deploy.ts`](scripts/deploy.ts) | Registers the agent, the iMessage line and the other channels with `@onkeiki/agents/cloud` |
+| [`scripts/deploy.ts`](scripts/deploy.ts) | Registers the agent, the iMessage line and the other channels with `createKeiki` and `@onkeiki/agents/channels` |
 
 ## How it works
 
@@ -76,7 +76,7 @@ Deploy this server and run `npm run deploy:keiki` with your channel tokens. It r
 Each turn carries `turn.channel.channel`. iMessage and SMS lines report `sms`; the others report `whatsapp`, `telegram` and `slack`. `src/format.ts` maps each value to a short style note, so Slack replies can use mrkdwn while iMessage replies stay plain text. Extra fields such as `turn.channel.threadTs` on Slack are there if your logic needs them.
 
 ### Which channel credentials does the deploy script need?
-None for iMessage: `imessageLines: 1` asks Keiki for a line. Telegram needs `TELEGRAM_BOT_TOKEN` from BotFather. Slack needs the app's `SLACK_BOT_TOKEN` and `SLACK_SIGNING_SECRET`. WhatsApp needs the Cloud API access token, phone number ID, app secret and a verify token you choose. A channel without its tokens is left out of the deploy.
+None for iMessage: `imessage({ lines: 1 })` asks Keiki for a line. Telegram needs `TELEGRAM_BOT_TOKEN` from BotFather. Slack needs the app's `SLACK_BOT_TOKEN` and `SLACK_SIGNING_SECRET`. WhatsApp needs the Cloud API access token, phone number ID, app secret and a verify token you choose. A channel without its tokens is left out of the deploy.
 
 ### Does my model key or system prompt leave my server?
 No. `src/model.ts` calls the model from your process with your key, and the prompt is built there. Keiki sends the conversation in and takes the finished reply out.

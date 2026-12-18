@@ -17,7 +17,7 @@
   },
   "dependencies": {
     "@hono/node-server": "^2.1.11",
-    "@onkeiki/agents": "^0.1.7",
+    "@onkeiki/agents": "^0.3.0",
     "@onkeiki/channels": "^0.1.7",
     "hono": "^4.13.23"
   },
